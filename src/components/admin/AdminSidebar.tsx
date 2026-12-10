@@ -8,6 +8,7 @@ import { logoutAction } from "@/lib/actions/auth";
 const LINKS = [
   { href: "/admin", label: "Dashboard", exact: true },
   { href: "/admin/orcamentos", label: "Pedidos de orçamento" },
+  { href: "/admin/leads", label: "Leads do manual" },
   { href: "/admin/agenda", label: "Agenda" },
   { href: "/admin/checklists", label: "Checklist dos noivos" },
   { href: "/admin/casais", label: "Histórias reais" },

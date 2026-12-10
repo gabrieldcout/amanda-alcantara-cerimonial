@@ -1,166 +1,174 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ButtonLink } from "@/components/ui/Button";
+import { ManualLeadForm } from "@/components/site/ManualLeadForm";
+import { MANUAL_COOKIE } from "@/lib/manualLeads";
 
 export const metadata: Metadata = {
   title: "Manual dos Noivos | Amanda Alcântara Cerimonial",
+  description:
+    "Guia exclusivo e gratuito de planejamento do casamento: orçamento, local, convidados, cronograma, fornecedores e o roteiro do grande dia.",
 };
 
-const SECTIONS: {
-  title: string;
-  image: string;
-  alt: string;
-  paragraphs: string[];
-  reverse?: boolean;
-}[] = [
-  {
-    title: "Lista de Convidados",
-    image: "/fotos/inicio/lista.jpg",
-    alt: "Noivos de mãos dadas segurando a aliança",
-    paragraphs: [
-      "A elaboração da lista de convidados é uma das etapas mais importantes do planejamento do casamento, pois está diretamente relacionada ao orçamento, à escolha do local e à dinâmica do evento. Para facilitar a organização, recomenda-se dividir os convidados por categorias, como família da noiva, família do noivo, amigos, colegas de trabalho e convidados sociais.",
-      "Essa segmentação ajuda o casal a visualizar com mais clareza o número total de pessoas e ajustar a lista conforme as prioridades e o investimento disponível. É importante considerar uma média de 10% a 15% de ausência, fator comum em eventos desse porte.",
-      "Construir a lista com atenção, diálogo e alinhamento entre o casal evita desconfortos ao longo do processo e garante que o casamento seja celebrado ao lado das pessoas que realmente fazem parte da história e da trajetória dos noivos.",
-    ],
-  },
-  {
-    title: "Planejamento do Orçamento",
-    image: "/fotos/manual-noivos/aneis-detalhe.jpg",
-    alt: "Detalhe dos preparativos do casamento",
-    reverse: true,
-    paragraphs: [
-      "A definição e a correta divisão do budget são etapas fundamentais para um planejamento equilibrado e estratégico. Organizar o investimento por categorias permite mais clareza sobre as prioridades, evita gastos impulsivos e garante qualidade nos serviços mais relevantes para a experiência do evento.",
-      "De forma geral, recomenda-se que a maior parte do orçamento seja destinada ao espaço e à gastronomia, que juntos costumam representar cerca de 35% a 40% do valor total. Em seguida, decoração, fotografia e filmagem também merecem atenção especial.",
-      "É recomendável ainda reservar uma margem de aproximadamente 5% do orçamento total para imprevistos, garantindo maior segurança e tranquilidade durante todo o processo de organização.",
-    ],
-  },
-  {
-    title: "Escolha do Local",
-    image: "/fotos/manual-noivos/casa-eventos.jpg",
-    alt: "Espaço de casamento ao ar livre",
-    paragraphs: [
-      "Na escolha do local, é fundamental considerar fatores estratégicos que impactam diretamente a experiência do evento: a capacidade do espaço, a estrutura oferecida e a existência de um plano B para eventos ao ar livre, assegurando tranquilidade em caso de mudanças climáticas.",
-      "A logística de acesso (localização, estacionamento e facilidade de deslocamento) contribui para a comodidade dos convidados, assim como os horários permitidos para montagem, realização da festa e encerramento.",
-      "Por se tratar de um dos itens mais disputados no planejamento, o ideal é realizar a reserva do espaço com antecedência de 12 a 18 meses, garantindo maior disponibilidade de datas e melhores possibilidades de negociação.",
-    ],
-  },
-  {
-    title: "Fornecedores Essenciais",
-    image: "/fotos/sobre-mim/mesa-posta.jpg",
-    alt: "Mesa posta com detalhes de decoração",
-    reverse: true,
-    paragraphs: [
-      "A escolha dos fornecedores é uma das etapas mais decisivas do planejamento, pois são eles os responsáveis por transformar o projeto idealizado em uma experiência real e memorável. Entre os essenciais estão a assessoria cerimonial, o espaço e o buffet.",
-      "A decoração contribui para a identidade visual do casamento, enquanto fotografia e filmagem registram momentos únicos. Também fazem parte desse conjunto a música da cerimônia, o DJ ou banda, o bar, os doces e o bolo, a papelaria personalizada e os serviços de beleza.",
-      "A contratação estratégica desses fornecedores, sempre com o acompanhamento da assessoria, contribui para um planejamento organizado, coerente com o orçamento e alinhado às expectativas do casal.",
-    ],
-  },
-  {
-    title: "O Roteiro do Grande Dia",
-    image: "/fotos/manual-noivos/casal-guardachuva.jpg",
-    alt: "Casal ao entardecer",
-    paragraphs: [
-      "O roteiro do grande dia é responsável por organizar a sequência dos acontecimentos e garantir que o casamento aconteça de forma fluida, leve e bem coordenada, permitindo que os noivos aproveitem cada momento com tranquilidade.",
-      "O dia geralmente se inicia com o making of dos noivos, seguido da chegada dos convidados e do início da cerimônia, o ponto mais emocionante da celebração. Depois vêm as fotos protocolares, o welcome drink, a entrada oficial no salão, o brinde, o jantar e a abertura da pista de dança.",
-      "Este roteiro serve como uma referência base, podendo e devendo ser personalizado de acordo com o perfil, os desejos e o estilo de cada casal.",
-    ],
-  },
-  {
-    title: "Guia do Making Of",
-    image: "/fotos/manual-noivos/buque-detalhe.jpg",
-    alt: "Detalhe do buquê da noiva",
-    reverse: true,
-    paragraphs: [
-      "O making of é um dos momentos mais especiais do dia do casamento. Para a noiva, é importante escolher um local bem iluminado, organizado e confortável, deixar vestido e acessórios previamente separados e preparar uma playlist relaxante que ajude a criar um clima leve.",
-      "Também é recomendável utilizar um robe elegante, garantir lanches leves e hidratação, e permitir momentos de silêncio e conexão para vivenciar esse instante com presença, evitando o excesso de pessoas no ambiente.",
-      "Para o noivo, escolher um ambiente confortável, conferir o traje e os acessórios com antecedência e definir claramente os horários ajuda a prevenir imprevistos. Mais do que cumprir uma etapa do cronograma, é um momento para respirar e se conectar com a importância do dia.",
-    ],
-  },
+const CHAPTERS = [
+  { title: "Sobre a minha assessoria", teaser: "Como eu trabalho para vocês viverem o processo com tranquilidade e segurança." },
+  { title: "A experiência dos noivos", teaser: "Tudo o que vocês terão ao lado durante o planejamento." },
+  { title: "O conceito do casamento", teaser: "Os estilos mais escolhidos e como encontrar a identidade de vocês." },
+  { title: "Planejamento do orçamento", teaser: "Quanto destinar a cada categoria, e a margem que quase ninguém lembra de reservar." },
+  { title: "Escolha do local", teaser: "O que avaliar antes de assinar e com quanta antecedência reservar." },
+  { title: "Lista de convidados", teaser: "Como montar sem desgaste e quantas ausências considerar." },
+  { title: "Cronograma de planejamento", teaser: "O que resolver 12, 9, 6, 4 e 2 meses antes, e no último mês." },
+  { title: "Fornecedores essenciais", teaser: "Quem não pode faltar e como contratar de forma estratégica." },
+  { title: "O roteiro do grande dia", teaser: "A sequência ideal, do making of à abertura da pista." },
+  { title: "Guia do making of", teaser: "Os cuidados para noiva e noivo viverem esse momento com calma." },
 ];
 
-export default function ManualNoivosPage() {
+const PREVIEW_PAGES = Array.from(
+  { length: 11 },
+  (_, i) => `/fotos/manual-noivos/paginas/pagina-${String(i + 2).padStart(2, "0")}.jpg`,
+);
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+      <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3Z" />
+    </svg>
+  );
+}
+
+export default async function ManualNoivosPage() {
+  const cookieStore = await cookies();
+  const unlocked = cookieStore.get(MANUAL_COOKIE)?.value === "1";
+
   return (
     <>
-      <div className="relative overflow-hidden py-24 text-center text-white sm:py-32">
+      {/* Capa + formulário */}
+      <section id="receber" className="scroll-mt-32 py-12 sm:py-20">
+        <Container className="max-w-6xl">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="relative isolate mx-auto w-full max-w-sm lg:max-w-none">
+              <div className="absolute -inset-4 -z-10 translate-x-6 translate-y-6 rounded-lg bg-accent/20 sm:-inset-6" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/fotos/manual-noivos/paginas/capa.jpg"
+                alt="Capa do Manual dos Noivos"
+                className="w-full rounded-md shadow-2xl shadow-black/30"
+              />
+            </div>
+
+            <div className="flex flex-col gap-6">
+              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-accent">
+                Guia exclusivo · gratuito
+              </span>
+              <h1 className="font-serif-display text-4xl leading-tight text-foreground sm:text-5xl">
+                Manual dos Noivos
+              </h1>
+              <p className="text-lg leading-relaxed text-muted-foreground">
+                Tudo o que eu aprendi organizando casamentos, reunido num guia para
+                vocês começarem o planejamento do jeito certo: quanto gastar em
+                cada coisa, o que contratar primeiro, como montar a lista e como
+                viver o grande dia sem correria.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                12 páginas · 10 capítulos · PDF para baixar e guardar
+              </p>
+              <div className="mt-2">
+                <ManualLeadForm unlocked={unlocked} />
+              </div>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* O que tem dentro */}
+      <section className="py-12 sm:py-20">
+        <Container className="flex flex-col gap-12">
+          <SectionHeading
+            eyebrow="O que vocês vão encontrar"
+            title="Do primeiro passo ao grande dia"
+          />
+          <ol className="mx-auto grid w-full max-w-5xl gap-x-14 sm:grid-cols-2">
+            {CHAPTERS.map((chapter, i) => (
+              <li key={chapter.title} className="flex gap-5 border-t border-border py-6">
+                <span className="font-serif-display text-2xl text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-serif-display text-lg text-foreground">{chapter.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{chapter.teaser}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* Espiadinha nas páginas */}
+      <section className="py-12 sm:py-20">
+        <Container className="flex max-w-7xl flex-col items-center gap-10">
+          <SectionHeading
+            eyebrow="Uma espiadinha"
+            title="Feito com o mesmo cuidado que eu levo para cada casamento"
+          />
+          <div className="relative w-full">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+              {PREVIEW_PAGES.map((src, i) => (
+                <div
+                  key={src}
+                  className={`relative overflow-hidden rounded-md shadow-lg shadow-black/10 ${
+                    i >= 9 ? "hidden lg:block" : ""
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/5] w-full scale-110 object-cover blur-[3px]"
+                  />
+                  <div className="absolute inset-0 flex items-end justify-end bg-black/10 p-2 text-white/90">
+                    <LockIcon />
+                  </div>
+                </div>
+              ))}
+              <a
+                href="#receber"
+                className="flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-md border border-accent/50 p-3 text-center text-accent-dark transition hover:bg-accent/10"
+              >
+                <LockIcon />
+                <span className="text-xs font-medium sm:text-sm">
+                  {unlocked ? "Baixar o manual" : "Liberar todas as páginas"}
+                </span>
+              </a>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Frase final */}
+      <section className="relative overflow-hidden py-24 text-center text-white sm:py-32">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/fotos/manual-noivos/casal-por-do-sol.jpg"
+          src="/fotos/manual-noivos/casal-pb-beijo.jpg"
           alt=""
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover grayscale"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/70" />
-        <Container className="relative flex flex-col items-center gap-4">
-          <span className="text-xs font-semibold uppercase tracking-[0.3em] text-white/70">
-            Guia exclusivo
-          </span>
-          <h1 className="max-w-2xl font-serif-display text-4xl sm:text-5xl">
-            Manual dos Noivos
-          </h1>
-          <p className="max-w-xl text-white/85">
-            Um guia exclusivo de planejamento do casamento, com tudo o que
-            você precisa saber para viver essa jornada com leveza.
+        <div className="absolute inset-0 bg-black/55" />
+        <Container className="relative flex flex-col items-center gap-6">
+          <p className="max-w-2xl font-serif-display text-xl leading-relaxed sm:text-2xl">
+            O casamento não é apenas sobre a celebração de um dia especial, mas
+            sobre tudo o que ele representa: a união de duas histórias e o início
+            de uma vida em conjunto.
           </p>
-        </Container>
-      </div>
-
-      <Container className="flex flex-col gap-20 py-20 sm:py-28">
-        {SECTIONS.map((section) => (
-          <section
-            key={section.title}
-            className={`grid gap-8 rounded-3xl bg-accent/25 p-6 sm:grid-cols-2 sm:items-center sm:gap-10 sm:p-10 lg:p-14 ${
-              section.reverse ? "sm:[&>*:first-child]:order-2" : ""
-            }`}
+          <a
+            href="#receber"
+            className="inline-flex items-center justify-center rounded-full border border-white px-7 py-3 text-sm font-medium text-white transition hover:bg-white/10"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={section.image}
-              alt={section.alt}
-              className="aspect-[4/5] w-full rounded-2xl object-cover"
-            />
-            <div className="flex flex-col gap-4">
-              <h2 className="font-serif-display text-2xl text-foreground sm:text-3xl">
-                {section.title}
-              </h2>
-              {section.paragraphs.map((p, i) => (
-                <p
-                  key={i}
-                  className="text-muted-foreground leading-relaxed"
-                >
-                  {p}
-                </p>
-              ))}
-            </div>
-          </section>
-        ))}
-
-        <section className="relative overflow-hidden rounded-2xl py-20 text-center text-white sm:py-28">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/fotos/manual-noivos/casal-pb-beijo.jpg"
-            alt="Casal se beijando"
-            className="absolute inset-0 h-full w-full object-cover grayscale"
-          />
-          <div className="absolute inset-0 bg-black/55" />
-          <Container className="relative flex flex-col items-center gap-5">
-            <p className="max-w-2xl text-lg leading-relaxed sm:text-xl">
-              O casamento não é apenas sobre a celebração de um dia especial,
-              mas sobre o significado de tudo o que ele representa: a união
-              de duas histórias, o início de novos planos e a construção de
-              uma vida em conjunto.
-            </p>
-            <p className="max-w-xl text-sm text-white/80">
-              Confiem nas escolhas que fizeram, aproveitem os momentos,
-              permitam-se sentir e celebrar intensamente. No grande dia,
-              deixem as preocupações de lado e estejam presentes.
-            </p>
-          </Container>
-        </section>
-
-        <div className="mx-auto text-center">
-          <ButtonLink href="/orcamento">Solicitar orçamento</ButtonLink>
-        </div>
-      </Container>
+            {unlocked ? "Baixar o Manual dos Noivos" : "Quero receber o manual"}
+          </a>
+        </Container>
+      </section>
     </>
   );
 }
