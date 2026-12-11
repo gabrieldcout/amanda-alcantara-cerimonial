@@ -4,7 +4,6 @@ import { Container } from "@/components/ui/Container";
 const NAV_LINKS = [
   { href: "/", label: "Sobre mim" },
   { href: "/manual-noivos", label: "Manual dos Noivos" },
-  { href: "/cronograma-contratacao", label: "Cronograma de Contratação" },
   { href: "/servicos", label: "O que inclui" },
   { href: "/portfolio", label: "Portfólio" },
   { href: "/casais", label: "Histórias reais" },

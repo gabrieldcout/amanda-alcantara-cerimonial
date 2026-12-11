@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ManualLeadForm } from "@/components/site/ManualLeadForm";
-import { MANUAL_COOKIE } from "@/lib/manualLeads";
+import { findManualLead, LEGACY_COOKIE_VALUE, MANUAL_COOKIE } from "@/lib/manualLeads";
+import { isMailerConfigured } from "@/lib/mailer";
 
 export const metadata: Metadata = {
   title: "Manual dos Noivos | Amanda Alcântara Cerimonial",
@@ -39,7 +40,11 @@ function LockIcon() {
 
 export default async function ManualNoivosPage() {
   const cookieStore = await cookies();
-  const unlocked = cookieStore.get(MANUAL_COOKIE)?.value === "1";
+  const cookieValue = cookieStore.get(MANUAL_COOKIE)?.value ?? "";
+  const lead = await findManualLead(cookieValue);
+  const unlocked =
+    Boolean(lead) || cookieValue === LEGACY_COOKIE_VALUE || /^[0-9a-f-]{36}$/.test(cookieValue);
+  const emailEnabled = isMailerConfigured();
 
   return (
     <>
@@ -74,7 +79,11 @@ export default async function ManualNoivosPage() {
                 12 páginas · 10 capítulos · PDF para baixar e guardar
               </p>
               <div className="mt-2">
-                <ManualLeadForm unlocked={unlocked} />
+                <ManualLeadForm
+                  unlocked={unlocked}
+                  registeredEmail={lead?.email}
+                  emailEnabled={emailEnabled}
+                />
               </div>
             </div>
           </div>

@@ -16,7 +16,8 @@ const TOPICS: Topic[] = [
     title: "Leads do manual",
     items: [
       "O Manual dos Noivos não fica mais aberto no site: pra baixar, a pessoa preenche nome, e-mail e celular (e a data do casamento, se quiser).",
-      "Cada pessoa que baixa aparece em \"Leads do manual\", com botão pra chamar no WhatsApp ou mandar e-mail.",
+      "Depois do cadastro o botão de baixar aparece na hora, e se ela voltar ao site depois não precisa preencher de novo.",
+      "Em \"Leads do manual\" aparece cada pessoa com: quando se cadastrou, se baixou e quantas vezes. Tem botão pra chamar no WhatsApp ou mandar e-mail.",
       "O botão \"Baixar planilha\" gera um arquivo com todos os contatos, que abre no Excel ou no Google Planilhas.",
     ],
   },

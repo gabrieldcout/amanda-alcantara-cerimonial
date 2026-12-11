@@ -2,6 +2,10 @@ const path = require("node:path");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A aba Cronograma saiu do site; links antigos caem na página inicial.
+  async redirects() {
+    return [{ source: "/cronograma-contratacao", destination: "/", permanent: false }];
+  },
   turbopack: {
     root: path.join(__dirname),
   },

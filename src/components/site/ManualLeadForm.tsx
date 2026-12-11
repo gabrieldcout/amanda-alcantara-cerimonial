@@ -1,45 +1,106 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
-import { submitManualLead, type ManualLeadState } from "@/lib/actions/manualLeads";
+import { useActionState } from "react";
+import {
+  sendManualByEmail,
+  submitManualLead,
+  type ManualEmailState,
+  type ManualLeadState,
+} from "@/lib/actions/manualLeads";
 
 const DOWNLOAD_URL = "/manual-noivos/baixar";
 
-function DownloadReady({ justSent }: { justSent: boolean }) {
+function DownloadReady({
+  title,
+  email,
+  emailEnabled,
+}: {
+  title: string;
+  email?: string;
+  emailEnabled: boolean;
+}) {
+  const [mail, sendMail, isSending] = useActionState<ManualEmailState>(
+    sendManualByEmail,
+    {},
+  );
+
   return (
-    <div className="flex flex-col items-start gap-4">
-      <p className="font-serif-display text-2xl text-foreground">
-        {justSent ? "Prontinho, o manual é de vocês 🤍" : "O manual já é de vocês 🤍"}
-      </p>
-      <p className="leading-relaxed text-muted-foreground">
-        {justSent
-          ? "O download começa sozinho. Se não começar, é só tocar no botão abaixo."
-          : "Toque no botão para baixar de novo quando quiser."}
-      </p>
-      <a
-        href={DOWNLOAD_URL}
-        className="inline-flex items-center justify-center rounded-full bg-accent-dark px-7 py-3 text-sm font-medium text-white transition hover:opacity-90"
-      >
-        Baixar o Manual dos Noivos (PDF)
-      </a>
+    <div className="flex flex-col items-start gap-5">
+      <div className="flex flex-col gap-2">
+        <p className="font-serif-display text-2xl text-foreground">{title}</p>
+        <p className="leading-relaxed text-muted-foreground">
+          {emailEnabled
+            ? "Baixe agora ou receba no seu e-mail para guardar com carinho."
+            : "Toque no botão para baixar e guardar com carinho."}
+        </p>
+      </div>
+
+      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          href={DOWNLOAD_URL}
+          className="inline-flex items-center justify-center rounded-full bg-accent-dark px-7 py-3.5 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          Baixar agora (PDF)
+        </a>
+        {emailEnabled && !mail.sent && (
+          <form action={sendMail}>
+            <button
+              type="submit"
+              disabled={isSending}
+              className="inline-flex w-full items-center justify-center rounded-full border border-accent-dark px-7 py-3.5 text-sm font-medium text-accent-dark transition hover:bg-accent/10 disabled:opacity-60"
+            >
+              {isSending ? "Enviando..." : "Receber no meu e-mail"}
+            </button>
+          </form>
+        )}
+      </div>
+
+      {mail.sent && (
+        <p className="text-sm text-foreground">
+          Enviamos para <strong>{mail.to}</strong>. Se não aparecer em alguns
+          minutos, dá uma olhada na caixa de spam ou promoções.
+        </p>
+      )}
+      {mail.error && <p className="text-sm text-red-600">{mail.error}</p>}
+      {!mail.sent && emailEnabled && email && (
+        <p className="text-xs text-muted-foreground">O e-mail vai para {email}.</p>
+      )}
     </div>
   );
 }
 
-export function ManualLeadForm({ unlocked }: { unlocked: boolean }) {
+export function ManualLeadForm({
+  unlocked,
+  registeredEmail,
+  emailEnabled,
+}: {
+  unlocked: boolean;
+  registeredEmail?: string;
+  emailEnabled: boolean;
+}) {
   const [state, formAction, isPending] = useActionState<ManualLeadState, FormData>(
     submitManualLead,
     {},
   );
 
-  useEffect(() => {
-    // É um arquivo (PDF), não uma página do Next: navegação normal do navegador.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    if (state.success) window.location.href = DOWNLOAD_URL;
-  }, [state.success]);
-
-  if (state.success) return <DownloadReady justSent />;
-  if (unlocked) return <DownloadReady justSent={false} />;
+  if (state.success) {
+    return (
+      <DownloadReady
+        title={`Prontinho, ${state.firstName}! O manual é de vocês 🤍`}
+        email={state.email}
+        emailEnabled={emailEnabled}
+      />
+    );
+  }
+  if (unlocked) {
+    return (
+      <DownloadReady
+        title="O manual já é de vocês 🤍"
+        email={registeredEmail}
+        emailEnabled={emailEnabled && Boolean(registeredEmail)}
+      />
+    );
+  }
 
   const err = state.fieldErrors ?? {};
 

@@ -9,8 +9,8 @@ export type ChecklistPhase = {
   items: string[];
 };
 
-// Fases do cronograma de contratação. Usadas na página pública
-// /cronograma-contratacao e como modelo inicial do checklist de cada casal.
+// Fases do cronograma de contratação, usadas como modelo inicial do
+// checklist de cada casal.
 // A posição no array é o "phase" salvo em ChecklistItem — ao adicionar fases
 // novas, adicione no final pra não bagunçar os checklists já criados.
 export const CHECKLIST_PHASES: ChecklistPhase[] = [
